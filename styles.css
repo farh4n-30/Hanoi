@@ -1,0 +1,550 @@
+/* =====================================================================
+   styles.css  --  PUKUR : theme, layout, focus, reduced motion
+   ---------------------------------------------------------------------
+   HOW TO TUNE
+   - Colours and sizes live in the :root block just below. Change one
+     value there and the whole page follows.
+   - Nothing here flashes or blinks. The only animation is one slow
+     glow (4 seconds per cycle) on the Restart button.
+   ===================================================================== */
+
+:root {
+  /* ---- Colours ---- */
+  --bg:            #070d19;   /* page background */
+  --bg-soft:       #0d1626;   /* panels */
+  --bg-raised:     #14203a;   /* buttons, inputs */
+  --bg-raised-hi:  #1b2b4d;   /* buttons when pressed or hovered */
+  --line:          #263552;   /* thin borders */
+  --text:          #e8eef7;   /* main text (high contrast on --bg) */
+  --text-muted:    #a9b6c9;   /* secondary text (still passes contrast) */
+  --accent:        #ffd9a0;   /* soft gold, the "golden disks" */
+  --accent-ink:    #1a1305;   /* text on top of --accent */
+  --focus:         #9fd8ff;   /* keyboard focus ring */
+
+  /* ---- Sizes ---- */
+  --tap:           48px;      /* minimum height of anything you tap */
+  --radius:        14px;      /* rounded corners */
+  --gap:           14px;      /* space between blocks */
+  --max-width:     760px;     /* page never gets wider than this */
+
+  /* ---- Type ---- */
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+/* ---------------------------------------------------------------
+   Reset and base
+   --------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+/* The HTML "hidden" attribute must always win over display rules below. */
+[hidden] { display: none !important; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 50% -10%, #0f1c36 0%, var(--bg) 60%) fixed;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+h1, h2, h3, p { margin: 0; }
+
+.shell {
+  width: 100%;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 12px 12px 48px;
+}
+
+/* Text for screen readers only (visually hidden). */
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------------------------------------------------------------
+   Focus: always visible for keyboard users
+   --------------------------------------------------------------- */
+:focus { outline: none; }
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* ---------------------------------------------------------------
+   The stage: pond canvas with the landing and story on top
+   --------------------------------------------------------------- */
+.stage {
+  position: relative;
+  width: 100%;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #060b16;
+  border: 1px solid var(--line);
+}
+
+#pond {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;       /* pond.js needs the canvas to have a real size */
+  max-height: 70vh;
+  touch-action: manipulation;
+}
+
+/* Landing overlay: sits on top of the pond until Begin is tapped. */
+#landing {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px;
+  text-align: center;
+  background: linear-gradient(to bottom, rgba(5, 8, 22, 0.35), rgba(5, 8, 22, 0.72));
+}
+
+#title {
+  font-size: clamp(2.4rem, 11vw, 4rem);
+  font-weight: 300;
+  letter-spacing: 0.18em;
+  text-indent: 0.18em;       /* keeps the spaced letters visually centred */
+  color: var(--text);
+}
+
+#tagline {
+  max-width: 28ch;
+  font-size: clamp(1.05rem, 4.2vw, 1.3rem);
+  color: var(--text);
+}
+
+#giftNote {
+  max-width: 30ch;
+  padding: 8px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 0.95rem;
+}
+
+/* The big Begin button. */
+#beginBtn {
+  min-height: 60px;
+  min-width: 190px;
+  padding: 0 40px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 0 36px rgba(255, 217, 160, 0.28);
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+}
+#beginBtn:hover  { box-shadow: 0 0 48px rgba(255, 217, 160, 0.42); }
+#beginBtn:active { transform: scale(0.97); }
+
+#howLink {
+  margin-top: 4px;
+  padding: 10px 14px;        /* bigger tap area than the text */
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#howLink:hover { color: var(--text); }
+
+/* Story lines: float over the lower part of the pond. */
+#story {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 36px 20px 18px;
+  text-align: center;
+  pointer-events: none;      /* the story never blocks a tap */
+  background: linear-gradient(to top, rgba(4, 8, 18, 0.82), rgba(4, 8, 18, 0));
+}
+.story-line {
+  margin: 0 auto 6px;
+  max-width: 34ch;
+  font-size: clamp(1rem, 3.8vw, 1.2rem);
+  font-weight: 300;
+  color: var(--text);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
+}
+
+/* ---------------------------------------------------------------
+   The app area below the pond
+   --------------------------------------------------------------- */
+#app {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  margin-top: var(--gap);
+}
+
+/* Status line (aria-live). Visible, small, calm. */
+.status {
+  min-height: 1.5em;
+  padding: 0 4px;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  text-align: center;
+}
+
+/* Move counter + call stack under the pond. */
+.pond-readout {
+  padding: 12px 14px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+#counter {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--accent);
+  font-size: 1rem;
+  font-weight: 600;
+}
+#callstack {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 11.5em;        /* about 7 lines, then it scrolls */
+  overflow-y: auto;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+.pukur-frame { white-space: nowrap; }
+.pukur-frame.is-current {
+  color: var(--text);
+  font-weight: 600;
+}
+.pukur-frame-move {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--line);
+  white-space: normal;
+  color: var(--accent);
+}
+
+/* ---------------------------------------------------------------
+   Buttons
+   --------------------------------------------------------------- */
+button, .btn {
+  min-height: var(--tap);
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+button:hover, .btn:hover { background: var(--bg-raised-hi); }
+button:active, .btn:active { transform: scale(0.97); }
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* The toolbar: Play, Stop, Restart, Step back, Step, then volume. */
+.toolbar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  align-items: stretch;
+}
+
+/* Play is the star: full width and gold. */
+#playBtn {
+  grid-column: 1 / -1;
+  min-height: 64px;
+  border: 0;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+#playBtn:hover { background: #ffe3b8; }
+
+/* Volume row spans the full width. */
+.volume-row {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--tap);
+  padding: 0 4px;
+}
+.volume-row label { flex: 0 0 auto; color: var(--text-muted); }
+
+/* Restart gets a slow soft glow when settings changed (no flashing). */
+#regenBtn.needs-restart {
+  border-color: var(--accent);
+  animation: softGlow 4s ease-in-out infinite;
+}
+@keyframes softGlow {
+  0%, 100% { box-shadow: 0 0 0 rgba(255, 217, 160, 0); }
+  50%      { box-shadow: 0 0 16px rgba(255, 217, 160, 0.35); }
+}
+
+/* ---------------------------------------------------------------
+   Presets
+   --------------------------------------------------------------- */
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.presets button, button.preset {
+  flex: 1 1 140px;
+  border-radius: 999px;
+}
+button.preset[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: rgba(255, 217, 160, 0.14);
+  color: var(--accent);
+}
+#surpriseBtn { flex: 1 1 140px; border-radius: 999px; border-style: dashed; }
+
+/* ---------------------------------------------------------------
+   Explore panel + form controls
+   --------------------------------------------------------------- */
+#exploreToggle {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#exploreToggle::after {
+  content: "+";
+  font-size: 1.4rem;
+  color: var(--accent);
+}
+#exploreToggle[aria-expanded="true"]::after { content: "\2212"; }  /* minus sign */
+
+.panel {
+  padding: 16px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+#explorePanel {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: 1fr;
+}
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field > label, .field-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+.field .value { color: var(--accent); font-weight: 400; }
+.field .help  { color: var(--text-muted); font-size: 0.85rem; }
+
+select, input[type="text"], input[type="number"], textarea {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg-raised);
+  color: var(--text);
+  font: inherit;
+}
+select {
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+    linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+  background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%;
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+  padding-right: 36px;
+}
+input::placeholder { color: #7f8ca3; }
+
+/* Sliders: big thumb so thumbs (the human kind) can grab it. */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: var(--tap);
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+}
+input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 28px; height: 28px;
+  margin-top: -11px;         /* centres the thumb on the 6px track */
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(255, 217, 160, 0.35);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 28px; height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(255, 217, 160, 0.35);
+}
+
+/* Checkbox row ("keep going"). */
+.check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--tap);
+}
+input[type="checkbox"] {
+  width: 24px; height: 24px;
+  accent-color: var(--accent);
+}
+
+/* ---------------------------------------------------------------
+   Export, gift, progress, hints
+   --------------------------------------------------------------- */
+.panel h2 {
+  margin-bottom: 10px;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.row > button { flex: 1 1 160px; }
+
+#exportProgress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--line);
+  accent-color: var(--accent);
+}
+#exportProgress::-webkit-progress-bar   { background: var(--line); }
+#exportProgress::-webkit-progress-value { background: var(--accent); }
+#exportProgress::-moz-progress-bar      { background: var(--accent); }
+
+#exportMsg {
+  margin-top: 10px;
+  min-height: 1.5em;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+#giftUrl {
+  margin-top: 10px;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+
+#info {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.hint {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------
+   "How it works" dialog
+   --------------------------------------------------------------- */
+dialog#howDialog {
+  width: min(92vw, 560px);
+  max-height: 86vh;
+  padding: 22px 20px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-soft);
+  color: var(--text);
+}
+dialog#howDialog::backdrop { background: rgba(2, 5, 12, 0.78); }
+dialog#howDialog h2 { margin-bottom: 12px; font-size: 1.3rem; font-weight: 500; }
+dialog#howDialog p, dialog#howDialog li { color: var(--text); }
+dialog#howDialog p  { margin-bottom: 12px; }
+dialog#howDialog ul { margin: 0 0 12px; padding-left: 1.2rem; }
+dialog#howDialog li { margin-bottom: 6px; }
+dialog#howDialog .small { color: var(--text-muted); font-size: 0.88rem; }
+#howClose { width: 100%; margin-top: 8px; }
+
+/* ---------------------------------------------------------------
+   Larger screens
+   --------------------------------------------------------------- */
+@media (min-width: 560px) {
+  .toolbar { grid-template-columns: repeat(5, 1fr); }
+  #playBtn { grid-column: 1 / -1; }
+  #explorePanel { grid-template-columns: 1fr 1fr; }
+  #explorePanel .field.wide { grid-column: 1 / -1; }
+}
+
+@media (min-width: 760px) {
+  .shell { padding-top: 24px; }
+}
+
+/* ---------------------------------------------------------------
+   Reduced motion: no transitions, no glow, no smooth scrolling
+   --------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  #regenBtn.needs-restart {
+    box-shadow: 0 0 0 2px var(--accent);   /* a steady ring instead of a glow */
+  }
+}
+
+/* High-contrast / forced-colours users keep visible borders. */
+@media (forced-colors: active) {
+  button, select, input, .panel, .pond-readout { border: 1px solid ButtonText; }
+  #playBtn, #beginBtn { border: 2px solid ButtonText; }
+}

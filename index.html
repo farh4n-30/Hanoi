@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pukur: a lullaby from a recursive pond</title>
+  <meta name="description" content="Pukur turns the Tower of Hanoi into calm, generated music. A moonlit pond, three stones, and rings of light that hop and ring.">
+  <meta name="theme-color" content="#060b1a">
+  <!-- Favicon drawn inline (a small moon), so there is no extra file to upload. -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23060b1a'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23e8eeff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <a class="skip-link" href="#controls">Skip to controls</a>
+
+  <noscript>
+    <p class="noscript">Pukur needs JavaScript to make its music. Please turn it on and reload the page.</p>
+  </noscript>
+
+  <!-- =================================================================
+       1. LANDING SCREEN
+       Shown first. No sound until the person taps "Begin" (browsers
+       block autoplay, and a tap is a better opening anyway).
+       app.js fills the tagline and the three story lines from config.js.
+       ================================================================= -->
+  <main id="landing" class="landing" aria-labelledby="title">
+    <h1 id="title">Pukur</h1>
+    <p id="tagline" class="tagline">A lullaby that takes 585 billion years to finish.</p>
+
+    <button id="begin" class="btn btn-big" type="button">Begin</button>
+
+    <!-- Three lines that fade in one after another after Begin. -->
+    <div id="story" class="story" aria-live="polite">
+      <p class="story-line"></p>
+      <p class="story-line"></p>
+      <p class="story-line"></p>
+    </div>
+
+    <button id="how-link" class="link-btn" type="button">How it works</button>
+  </main>
+
+  <!-- =================================================================
+       2. THE APP
+       Hidden until Begin is tapped (app.js removes the "hidden" attribute).
+       ================================================================= -->
+  <div id="app" class="app" hidden>
+
+    <header class="app-head">
+      <h2 class="app-title">Pukur</h2>
+      <button id="how-link-2" class="link-btn" type="button">How it works</button>
+    </header>
+
+    <!-- The pond. pond.js draws into this canvas. styles.css gives it a size. -->
+    <section class="pond-wrap" aria-label="The pond">
+      <canvas id="pond"></canvas>
+      <p id="counter" class="counter">Move 0 of 0</p>
+    </section>
+
+    <!-- Screen-reader status line (polite, throttled by app.js). -->
+    <p id="status" class="sr-only" role="status" aria-live="polite"></p>
+
+    <!-- ---------- Simple mode: always visible ---------- -->
+    <section id="controls" class="controls" aria-label="Playback">
+      <div class="transport">
+        <button id="step-back" class="btn btn-round" type="button" aria-label="Step back one move">&#9664;&#9664;</button>
+        <button id="play" class="btn btn-big" type="button" aria-label="Play">Play</button>
+        <button id="step-forward" class="btn btn-round" type="button" aria-label="Step forward one move">&#9654;&#9654;</button>
+        <button id="stop" class="btn btn-round" type="button" aria-label="Stop and go back to the start">Stop</button>
+      </div>
+
+      <div class="row">
+        <label for="volume">Volume</label>
+        <input id="volume" type="range" min="0" max="100" step="1" value="80">
+      </div>
+
+      <p class="hint">No sound on an iPhone? Turn off silent mode, then tap Play again.</p>
+
+      <div id="presets" class="presets" role="group" aria-label="Presets">
+        <!-- app.js adds one button per preset from config.js (data-preset="calmPond", ...). -->
+      </div>
+      <button id="surprise" class="btn btn-soft" type="button">Surprise me</button>
+    </section>
+
+    <!-- ---------- Explore mode: opens on tap ---------- -->
+    <section class="explore" aria-label="Explore settings">
+      <button id="explore-toggle" class="btn btn-soft" type="button"
+              aria-expanded="false" aria-controls="explore-panel">Explore</button>
+
+      <div id="explore-panel" class="explore-panel" hidden>
+
+        <div class="row">
+          <label for="disks">How many disks</label>
+          <input id="disks" type="range" min="1" max="10" step="1" value="8">
+          <output id="disks-out" for="disks">8</output>
+        </div>
+
+        <div class="row">
+          <!-- Slider 1 to 100. app.js turns it into moves per minute (higher = slower). -->
+          <label for="slowness">Slowness</label>
+          <input id="slowness" type="range" min="1" max="100" step="1" value="50">
+          <output id="slowness-out" for="slowness"></output>
+        </div>
+
+        <div class="row">
+          <label for="scale">Mood of the notes</label>
+          <select id="scale">
+            <option value="bhoopali">Bhoopali-style (morning, bright)</option>
+            <option value="durga" selected>Durga-style (daytime, open)</option>
+            <option value="malkauns">Malkauns-style (night, deep)</option>
+            <option value="auto">Match the time of day</option>
+          </select>
+        </div>
+        <p class="hint">The scales are raga-inspired, not authentic ragas.</p>
+
+        <div class="row">
+          <label for="root">Pitch (root note)</label>
+          <input id="root" type="range" min="45" max="69" step="1" value="57">
+          <output id="root-out" for="root"></output>
+        </div>
+
+        <div class="row">
+          <label for="variation">Style of the music</label>
+          <select id="variation">
+            <option value="classic" selected>Classic (plain)</option>
+            <option value="rotate">Rotate (the notes drift with depth)</option>
+            <option value="ornament">Ornament (soft grace notes and echoes)</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <label for="reverb">Echo of the room</label>
+          <input id="reverb" type="range" min="0" max="100" step="1" value="55">
+        </div>
+
+        <div class="row">
+          <label for="ambience">Wind and rain</label>
+          <input id="ambience" type="range" min="0" max="100" step="1" value="25">
+        </div>
+
+        <div class="row">
+          <label for="seed">Seed (same seed, same piece)</label>
+          <input id="seed" type="number" min="0" max="999999" step="1" value="108" inputmode="numeric">
+        </div>
+
+        <div class="row">
+          <label for="keepgoing">Keep going after the last move</label>
+          <input id="keepgoing" type="checkbox">
+        </div>
+
+        <div class="row">
+          <label for="sleep">Sleep timer</label>
+          <select id="sleep">
+            <option value="0" selected>Off</option>
+            <option value="10">10 minutes</option>
+            <option value="20">20 minutes</option>
+            <option value="30">30 minutes</option>
+            <option value="60">60 minutes</option>
+          </select>
+        </div>
+        <p id="sleep-note" class="hint" hidden></p>
+
+        <!-- Your Roots: name the disks. app.js builds one text box per disk here. -->
+        <fieldset class="roots">
+          <legend>Your roots: name the disks</legend>
+          <p class="hint">The smallest disk moves all the time. The largest moves once, and the whole piece turns. Names also change the music.</p>
+          <div id="names" class="names"></div>
+        </fieldset>
+
+        <!-- Gift and export -->
+        <div class="row-actions">
+          <button id="gift" class="btn btn-soft" type="button">Gift this</button>
+          <button id="export" class="btn btn-soft" type="button">Save as audio file</button>
+        </div>
+        <p id="gift-msg" class="hint" role="status" hidden></p>
+
+        <div id="export-box" class="export-box" hidden>
+          <label for="export-progress" id="export-label">Preparing...</label>
+          <progress id="export-progress" max="1" value="0"></progress>
+        </div>
+        <p id="export-msg" class="hint" role="status" hidden></p>
+      </div>
+    </section>
+
+    <!-- ---------- Call-stack panel (what the recursion is doing right now) ---------- -->
+    <section class="stack-box" aria-label="Recursion call stack">
+      <details>
+        <summary>What the recursion is doing</summary>
+        <ol id="callstack" class="callstack"></ol>
+      </details>
+    </section>
+
+  </div>
+
+  <!-- =================================================================
+       3. HOW IT WORKS (a dialog)
+       ================================================================= -->
+  <dialog id="how" class="how" aria-labelledby="how-title">
+    <h2 id="how-title">How Pukur works</h2>
+
+    <p>Pukur plays the Tower of Hanoi. Three stones sit in a pond. Rings of light, called disks, must move from one stone to another. A big ring may never sit on a small one.</p>
+
+    <p>The trick is a recursive function, one that calls itself:</p>
+    <pre class="code" aria-label="The Tower of Hanoi function">hanoi(n, from, to, via):
+  hanoi(n-1, from, via, to)   // move the smaller tower out of the way
+  move disk n from -> to      // the one real move
+  hanoi(n-1, via, to, from)   // put the smaller tower back on top</pre>
+
+    <h3>Why it makes calm music</h3>
+    <ul>
+      <li>Disk k moves every 2<sup>k</sup> moves. The smallest disk is a steady pulse, and bigger disks are slower and deeper. The rhythm repeats inside itself, with no randomness.</li>
+      <li>The largest disk moves exactly once, at the exact middle of the piece. The whole thing is one long breath around a single deep note.</li>
+      <li>The piece has 2<sup>n</sup> &minus; 1 moves, so its length comes straight from maths.</li>
+      <li>Each move is one soft water-drop note and one ripple. The note comes from a pentatonic scale, so nothing clashes. The stone it lands on sets the left-right position.</li>
+      <li>Each deeper level of the recursion shifts the key by scale steps, and a slow pad follows the stone holding the most disks.</li>
+    </ul>
+
+    <h3>The legend</h3>
+    <p>The legend goes that monks are moving 64 golden disks, and the world ends when they finish. At one move per second that would take about <span id="legend-years">585 billion years</span>. It is a 19th-century story attached to the puzzle, not history.</p>
+
+    <p class="hint">Every sound is made in your browser. No audio files are used. The scales are raga-inspired and make no claim to be authentic ragas.</p>
+
+    <form method="dialog">
+      <button class="btn btn-soft" id="how-close">Close</button>
+    </form>
+  </dialog>
+
+  <!-- =================================================================
+       SCRIPTS: the order matters (each file needs the ones above it).
+       config.js -> core.js -> audio.js -> pond.js -> app.js
+       ================================================================= -->
+  <script src="js/config.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/pond.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
